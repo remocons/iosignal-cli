@@ -218,34 +218,33 @@ The multiple-device example takes `<base_id> [count] [quota]` and creates `devic
 The administrator and multiple-device examples also call Redis `SAVE`. The server example uses WebSocket port 7777 by default.
 One-off examples close Redis connections when finished and exit with code 1 on error.
 
-## Web pages and virtual devices
+## Web pages
 
 io-server also serves web pages on its WebSocket port (`-l`). The device screens and rules come from the iosignal package (`iosignal/devices`).
+
+Running virtual devices (`--devices`, `io-device`) leaves the CLI with the next release (decided on 2026-11-30).
 
 ```sh
 io-server -l 7777 -L 8888 --web                     # device control page at http://<host>:7777/
 io-server -l 7777 --web --site ./www                 # ./www served at /site/
-io-server -l 7777 --web --devices ./devices          # run virtual devices
 io-server -l 7777 --web --dashboard                  # server status page at /dashboard
-io-device ./devices -c wss://io.iosignal.net/ws      # virtual devices on another broker, no server
 ```
 
 ### Starter folder: `io-init`
 
-Creates a folder with example pages and virtual devices. Try it with npx, without a global install.
+Creates a folder with example pages. Try it with npx, without a global install.
 
 ```sh
 npx -p iosignal-cli io-init my-home      # create the folder (--port 8080, --arduino-port 0, --install)
 cd my-home
 npm install
-npm start                                # io-server -l 7777 -L 55488 --web --site ./www --devices ./devices --dashboard
+npm start                                # io-server -l 7777 -L 55488 --web --site ./www --dashboard
 ```
 
 Open `http://localhost:7777/site/`. The folder holds:
 
-- Pages (`www/`): the device panel, one category and single cards, finding devices and sending commands with `/lib/io.js` alone, and a 3D robot arm drawn with three.js (loaded from a CDN). The page text is in Korean.
-- Virtual devices (`devices/`): a lamp, a fan, a thermo-hygrometer, a pump, a counter and a robot arm
-- `package.json`: depends on this iosignal-cli version and provides `npm start` and `npm run devices` (devices only). `npm start` also opens CongSocket port 55488 for Arduino (the IOSignal Arduino default): set a board's server to this computer's address (`ioip`) and it shows up on the pages. Change it with `--arduino-port`; `0` leaves it closed.
+- Pages (`www/`): the device panel, one category and single cards, finding devices and sending commands with `/lib/io.js` alone. The page text is in Korean.
+- `package.json`: depends on this iosignal-cli version and provides `npm start`. `npm start` also opens CongSocket port 55488 for Arduino (the IOSignal Arduino default): set a board's server to this computer's address (`ioip`) and it shows up on the pages. Change it with `--arduino-port`; `0` leaves it closed.
 
 It does not write into a folder that exists and is not empty.
 
@@ -255,12 +254,8 @@ It does not write into a folder that exists and is not empty.
 - **`--site <folder>`:** your own pages at `/site/` (`--home site` sends `/` there). They use `/components/` (the panel
   `<iosignal-devices>`, the card `<iosignal-device-card cid="...">`), `/shared/` (device rules), `/types/` (official types) and
   `/lib/io.js` (the browser client). `--cors` lets pages on other sites load them.
-- **`--devices <path...>`:** each `*.device.js` / `*.device.json` file is one virtual device (one process). They connect over loopback,
-  so they are in the LAN home channel. A changed file restarts its device (`--no-devices-watch` turns that off); an invalid file waits
-  for a fix. Device code runs with io-server's rights: run only files you trust. Format: `io-device --help`; examples:
-  `iosignal/devices/examples`.
 - **`--dashboard [path]`:** the server status page (default `/dashboard`). `--dashboard-access`: `open` (default, for a LAN), `admin`
-  (an admin account logs in), `token` (`IOSIGNAL_DASHBOARD_TOKEN`) or `token:<value>`. With `--devices` it lists the virtual devices.
+  (an admin account logs in), `token` (`IOSIGNAL_DASHBOARD_TOKEN`) or `token:<value>`.
 - **`--trust-proxy`:** when `X-Forwarded-For` sets a client's address (and so its home channel): `private` (default: a proxy on the
   same host or a private network), `always`, `never`, or a number of proxy hops.
 - `GET /healthz` answers `{"status":"ok"}` (for container health checks). A port already in use ends io-server with

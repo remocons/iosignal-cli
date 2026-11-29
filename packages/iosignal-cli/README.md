@@ -219,34 +219,33 @@ node test_auth_redis/server-auth-redis.js
 관리자·다중 장치 예제는 Redis `SAVE`도 호출합니다. 서버 예제의 기본 WebSocket 포트는 7777입니다.
 단발성 예제는 작업 완료 후 Redis 연결을 닫고, 오류가 발생하면 종료 코드 1을 반환합니다.
 
-## 웹 페이지와 가상 장치
+## 웹 페이지
 
 io-server는 WebSocket 포트(`-l`)에서 웹 페이지도 제공합니다. 장치 화면과 규칙은 iosignal 패키지의 `iosignal/devices`에서 옵니다.
+
+가상 장치를 실행하는 기능(`--devices`, `io-device`)은 다음 배포에서 빠집니다(2026-11-30 결정).
 
 ```sh
 io-server -l 7777 -L 8888 --web                     # http://<주소>:7777/ 장치 제어 페이지
 io-server -l 7777 --web --site ./www                 # ./www를 /site/로 제공
-io-server -l 7777 --web --devices ./devices          # 가상 장치 실행
 io-server -l 7777 --web --dashboard                  # /dashboard 서버 상태 페이지
-io-device ./devices -c wss://io.iosignal.net/ws      # 서버 없이 다른 브로커에 가상 장치만
 ```
 
 ### 시작용 폴더 `io-init`
 
-페이지와 가상 장치 예제가 든 폴더를 만듭니다. 전역 설치 없이 npx로 바로 시험할 수 있습니다.
+예제 페이지가 든 폴더를 만듭니다. 전역 설치 없이 npx로 바로 시험할 수 있습니다.
 
 ```sh
 npx -p iosignal-cli io-init my-home      # 폴더 만들기 (--port 8080, --arduino-port 0, --install)
 cd my-home
 npm install
-npm start                                # io-server -l 7777 -L 55488 --web --site ./www --devices ./devices --dashboard
+npm start                                # io-server -l 7777 -L 55488 --web --site ./www --dashboard
 ```
 
 `http://localhost:7777/site/`를 엽니다. 폴더에는 다음이 들어 있습니다.
 
-- 페이지(`www/`): 장치 패널, 분류·카드 하나씩, 컴포넌트 없이 `/lib/io.js`로 찾기·명령 보내기, three.js로 그린 3D 로봇 팔 조종(three.js는 CDN에서 받음)
-- 가상 장치(`devices/`): 조명, 선풍기, 온습도계, 펌프, 카운터, 로봇 팔
-- `package.json`: 이 버전의 iosignal-cli를 의존성으로 두고 `npm start`, `npm run devices`(장치만)를 제공. `npm start`는 아두이노용 CongSocket 포트 55488(IOSignal Arduino의 기본 포트)도 엽니다. 보드의 서버를 이 컴퓨터 주소(`ioip`)로 두면 페이지에 장치로 나옵니다. `--arduino-port`로 바꾸고, `0`이면 열지 않습니다.
+- 페이지(`www/`): 장치 패널, 분류·카드 하나씩, 컴포넌트 없이 `/lib/io.js`로 찾기·명령 보내기
+- `package.json`: 이 버전의 iosignal-cli를 의존성으로 두고 `npm start`를 제공. `npm start`는 아두이노용 CongSocket 포트 55488(IOSignal Arduino의 기본 포트)도 엽니다. 보드의 서버를 이 컴퓨터 주소(`ioip`)로 두면 페이지에 장치로 나옵니다. `--arduino-port`로 바꾸고, `0`이면 열지 않습니다.
 
 이미 있고 비어 있지 않은 폴더에는 만들지 않습니다.
 
@@ -255,11 +254,8 @@ npm start                                # io-server -l 7777 -L 55488 --web --si
 - **`--site <폴더>`:** 직접 만든 페이지를 `/site/`로 제공합니다(`--home site`면 `/`가 이리로 이동). 페이지는 `/components/`(장치 패널
   `<iosignal-devices>`, 카드 `<iosignal-device-card cid="...">`), `/shared/`(장치 규칙), `/types/`(공식 타입), `/lib/io.js`(브라우저
   클라이언트)를 씁니다. 다른 사이트의 페이지가 이 파일을 불러오려면 `--cors`.
-- **`--devices <경로...>`:** `*.device.js` / `*.device.json` 파일 하나가 가상 장치 하나(프로세스 하나)입니다. 루프백으로 접속하므로
-  LAN 홈채널에 보입니다. 파일을 고치면 다시 시작하며(`--no-devices-watch`로 끔), 잘못된 파일은 고칠 때까지 기다립니다. 장치 코드는
-  io-server와 같은 권한으로 실행되니 믿을 수 있는 파일만 쓰세요. 형식은 `io-device --help`, 예제는 `iosignal/devices/examples`.
 - **`--dashboard [경로]`:** 서버 상태 페이지(기본 `/dashboard`). `--dashboard-access`는 `open`(기본, LAN용), `admin`(admin 계정 로그인),
-  `token`(`IOSIGNAL_DASHBOARD_TOKEN`) 또는 `token:<값>`. `--devices`를 쓰면 가상 장치 표가 함께 나옵니다.
+  `token`(`IOSIGNAL_DASHBOARD_TOKEN`) 또는 `token:<값>`.
 - **`--trust-proxy`:** 접속 주소(그리고 홈채널)를 정할 때 `X-Forwarded-For`를 믿을지: `private`(기본, 같은 호스트·사설망의 프록시),
   `always`, `never`, 또는 프록시 단계 수.
 - `GET /healthz`는 `{"status":"ok"}`로 답합니다(컨테이너 헬스체크용). 포트가 이미 쓰이면 `port N is already in use`를 출력하고 끝납니다.

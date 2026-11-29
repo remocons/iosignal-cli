@@ -23,7 +23,7 @@ export function packageName(dir) {
 }
 
 /**
- * The package.json of a new project: npm start runs io-server on www/ and devices/, with the
+ * The package.json of a new project: npm start runs io-server on www/, with the
  * WebSocket port for pages and the CongSocket port for Arduino boards (0 leaves it closed).
  */
 export function projectPackage(name, port = DEFAULT_PORT, arduinoPort = ARDUINO_PORT) {
@@ -32,10 +32,9 @@ export function projectPackage(name, port = DEFAULT_PORT, arduinoPort = ARDUINO_
     name,
     version: '0.1.0',
     private: true,
-    description: 'IOSignal pages and virtual devices',
+    description: 'IOSignal pages',
     scripts: {
-      start: `io-server -l ${port}${cong} --web --site ./www --devices ./devices --dashboard`,
-      devices: `io-device ./devices -c ws://localhost:${port} -w`,
+      start: `io-server -l ${port}${cong} --web --site ./www --dashboard`,
     },
     dependencies: { 'iosignal-cli': `^${pkg.version}` },
   }

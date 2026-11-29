@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Creates a folder with example pages (www/) and virtual devices (devices/) for io-server.
+// Creates a folder with example pages (www/) for io-server.
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { program } from 'commander'
@@ -10,7 +10,7 @@ import pkg from '../package.json' with { type: 'json' }
 program
   .name('io-init')
   .version(pkg.version)
-  .description('Create a folder with example pages and virtual devices for io-server.')
+  .description('Create a folder with example pages for io-server.')
   .argument('[folder]', 'new folder (must not exist or be empty)', 'iosignal-home')
   .option('-t, --template <name>', `template: ${templateNames().join(', ')}`, DEFAULT_TEMPLATE)
   .option('-p, --port <port>', 'WebSocket port for the pages, browsers and Node.js', port, DEFAULT_PORT)
@@ -24,7 +24,7 @@ Examples:
 Then:
   cd my-home
   npm install
-  npm start            io-server -l ${DEFAULT_PORT} -L ${ARDUINO_PORT} --web --site ./www --devices ./devices --dashboard
+  npm start            io-server -l ${DEFAULT_PORT} -L ${ARDUINO_PORT} --web --site ./www --dashboard
                        open http://localhost:${DEFAULT_PORT}/site/
                        boards: server = this computer's address (ioip), port ${ARDUINO_PORT}`)
   .showHelpAfterError('Use --help for options and examples.')

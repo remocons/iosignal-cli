@@ -11,7 +11,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const IO_BUNDLE = require.resolve('iosignal/io')
 
-/** The devices folder of the installed iosignal (components/, shared/, types/, runner/, examples/), or null. */
+/** The devices folder of the installed iosignal (components/, shared/, types/), or null. */
 export const DEVICES = (() => {
   try { return path.dirname(path.dirname(require.resolve('iosignal/devices'))) } catch { return null }
 })()
