@@ -2,7 +2,7 @@
 
 [한국어](README.md) | [English](README.en.md)
 
-npm에 배포된 [iosignal-cli](../packages/iosignal-cli/README.md)의 `io-server`를 담은 이미지입니다(iosignal-cli 10.0.0, iosignal 10.0.0). 버전은 `package.json`과 `package-lock.json`에 정확히 고정합니다.
+npm에 배포된 [iosignal-cli](../packages/iosignal-cli/README.md)의 `io-server`를 담은 이미지입니다(iosignal-cli 10.3.1, iosignal 10.3.0). 버전은 `package.json`과 `package-lock.json`에 정확히 고정합니다.
 
 이미지 이름: `ghcr.io/remocons/iosignal` (태그 `10.3.1`, `10.3`, `10`, `latest`, `10.3.1-core10.3.0`. `10.0.0`도 남아 있음. 9.x 태그도 남아 있음: 10.0.0과 로그인 호환이 아님)
 플랫폼: `linux/amd64`, `linux/arm64`, `linux/arm/v7`(라즈베리파이 32비트 OS), `linux/arm/v6`(라즈베리파이 Zero·1)

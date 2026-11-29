@@ -2,9 +2,9 @@
 
 [한국어](README.md) | [English](README.en.md)
 
-An image with `io-server` from the published [iosignal-cli](../packages/iosignal-cli/README.en.md) (iosignal-cli 10.0.0, iosignal 10.0.0). The versions are pinned exactly in `package.json` and `package-lock.json`.
+An image with `io-server` from the published [iosignal-cli](../packages/iosignal-cli/README.en.md) (iosignal-cli 10.3.1, iosignal 10.3.0). The versions are pinned exactly in `package.json` and `package-lock.json`.
 
-Image: `ghcr.io/remocons/iosignal` (tags `10.0.0`, `10.0`, `10`, `latest`, `10.0.0-core10.0.0`. The 9.x tags stay: they cannot log in with 10.0.0 clients)
+Image: `ghcr.io/remocons/iosignal` (tags `10.3.1`, `10.3`, `10`, `latest`, `10.3.1-core10.3.0`. `10.0.0` stays too. The 9.x tags stay: they cannot log in with 10.0.0 clients)
 Platforms: `linux/amd64`, `linux/arm64`, `linux/arm/v7` (Raspberry Pi with a 32-bit OS), `linux/arm/v6` (Raspberry Pi Zero, 1)
 
 ## Run
@@ -94,6 +94,7 @@ Try `PUSH=1 IMAGE=localhost:5055/iosignal ./build.sh` against a local registry f
 
 ## Verification
 
+- 2026-11-29, 10.3.1 (iosignal 10.3.0, no server limits by default): arm64, amd64 and arm/v7 pass the 21 smoke checks (arm64 on Apple silicon, the others under emulation). arm/v6 was not tested: under this Mac's emulation (Docker Desktop 28.5.1) node does not start, the 10.0.0 image that passed on 11-24 behaves the same and the base image is pinned to the same sha, so it is taken as an emulation problem, not an image problem.
 - 2026-11-24, 10.0.0: all four platforms pass the 21 smoke checks, the 10.0.0 key login included (arm64 on Apple silicon; amd64, arm/v7 and arm/v6 under emulation). Login and encryption moved to Ascon (boho 3), so 9.x clients connect to this image only anonymously.
 - 2026-11-21, 9.23.1: all four platforms pass the 21 smoke checks (robot arm and lamp by default) (arm64 on Apple silicon; amd64, arm/v7 and arm/v6 under emulation). `PUSH=1` tried against a local registry (four platforms, five tags, index annotations, pulled back and run).
 - Not yet checked on real Raspberry Pi boards (especially the Zero, arm/v6).
