@@ -80,7 +80,7 @@ test('dashboard options need a WebSocket port and each other', () => {
     assert.match(result.stderr, pattern)
   }
 })
-test('web options are checked before listening', { skip: !DEVICES && 'needs iosignal/devices' }, () => {
+test('web and device options are checked before listening', { skip: !DEVICES && 'needs iosignal/devices' }, () => {
   for (const [args, pattern] of [
     [['-L', '0', '--web'], /need --listen/],
     [['-l', '0', '--web-access', 'members'], /--web-access needs --web/],
@@ -89,13 +89,16 @@ test('web options are checked before listening', { skip: !DEVICES && 'needs iosi
     [['-l', '0', '--web', '--home', 'site'], /--home site needs --site/],
     [['-l', '0', '--cors'], /--cors needs --web or --site/],
     [['-l', '0', '--site', '/no/such/folder'], /not a folder/],
+    [['-l', '0', '--devices', '/no/such/folder'], /no such file or folder/],
   ]) {
     const result = run('io-server', args)
     assert.equal(result.status, 1, `${args.join(' ')}: ${result.stderr}`)
     assert.match(result.stderr, pattern)
   }
-  // Virtual devices are not part of the CLI any more (2026-11-30): the option and the io-device command are gone.
-  assert.equal(run('io-server', ['-l', '0', '--devices', 'x']).status, 1)
+  const device = run('io-device', ['/no/such/folder'])
+  assert.equal(device.status, 1)
+  assert.match(device.stderr, /no such file or folder/)
+  for (const flag of ['-h', '--version']) assert.equal(run('io-device', [flag]).status, 0)
 })
 test('a port in use ends io-server with a plain message', async () => {
   const net = await import('node:net')

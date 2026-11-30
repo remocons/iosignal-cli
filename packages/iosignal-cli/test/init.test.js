@@ -6,6 +6,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createProject, packageName, projectPackage, templateNames, TEMPLATES } from '../lib/init.js'
+import { deviceFiles } from '../lib/devices.js'
 import pkg from '../package.json' with { type: 'json' }
 
 const BIN = fileURLToPath(new URL('../bin/io-init.js', import.meta.url))
@@ -16,24 +17,27 @@ function tempDir(t) {
   return dir
 }
 
-test('the starter template has pages (no virtual devices since 2026-11-30)', () => {
+test('the starter template has pages and virtual devices', () => {
   assert.ok(templateNames().includes('starter'))
   const starter = path.join(TEMPLATES, 'starter')
-  for (const file of ['www/index.html', 'www/room.html', 'www/signals.js', 'README.md']) {
+  for (const file of ['www/index.html', 'www/robot.html', 'www/robot.js', 'www/signals.js', 'README.md']) {
     assert.ok(fs.existsSync(path.join(starter, file)), file)
   }
-  assert.equal(fs.existsSync(path.join(starter, 'devices')), false)
+  const devices = deviceFiles([path.join(starter, 'devices')]).map(file => path.basename(file))
+  assert.ok(devices.includes('robot-arm.device.js'))
+  assert.ok(devices.length >= 5)
 })
 
 test('createProject copies the template and writes package.json and .gitignore', t => {
   const dir = path.join(tempDir(t), 'My Home!')
   const { files } = createProject(dir, { port: 8080 })
-  assert.ok(files.includes('www/index.html'))
+  assert.ok(files.includes('www/robot.html'))
+  assert.ok(files.includes('devices/robot-arm.device.js'))
   assert.ok(files.includes('.gitignore'))
   const written = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
   assert.equal(written.name, 'my-home')
   assert.equal(written.private, true)
-  assert.equal(written.scripts.start, 'io-server -l 8080 -L 55488 --web --site ./www --dashboard --demo')
+  assert.equal(written.scripts.start, 'io-server -l 8080 -L 55488 --web --site ./www --devices ./devices --dashboard')
   assert.equal(written.dependencies['iosignal-cli'], `^${pkg.version}`)
 })
 
@@ -54,13 +58,13 @@ test('package names come from the folder name', () => {
   assert.equal(packageName('/x/My Home'), 'my-home')
   assert.equal(packageName('/x/_hidden'), 'hidden')
   assert.equal(packageName('/x/!!!'), 'iosignal-home')
-  assert.equal(projectPackage('a').scripts.devices, undefined)
+  assert.equal(projectPackage('a').scripts.devices, 'io-device ./devices -c ws://localhost:7777 -w')
 })
 
 test('the Arduino (CongSocket) port is open by default, can move or be left closed', t => {
-  assert.equal(projectPackage('a').scripts.start, 'io-server -l 7777 -L 55488 --web --site ./www --dashboard --demo')
-  assert.equal(projectPackage('a', 7777, 9000).scripts.start, 'io-server -l 7777 -L 9000 --web --site ./www --dashboard --demo')
-  assert.equal(projectPackage('a', 7777, 0).scripts.start, 'io-server -l 7777 --web --site ./www --dashboard --demo')
+  assert.equal(projectPackage('a').scripts.start, 'io-server -l 7777 -L 55488 --web --site ./www --devices ./devices --dashboard')
+  assert.equal(projectPackage('a', 7777, 9000).scripts.start, 'io-server -l 7777 -L 9000 --web --site ./www --devices ./devices --dashboard')
+  assert.equal(projectPackage('a', 7777, 0).scripts.start, 'io-server -l 7777 --web --site ./www --devices ./devices --dashboard')
   const base = tempDir(t)
   assert.throws(() => createProject(path.join(base, 'same'), { port: 9000, arduinoPort: 9000 }), /both 9000/)
   assert.equal(fs.existsSync(path.join(base, 'same')), false)
@@ -78,7 +82,7 @@ test('io-init command creates the folder and prints the next steps', t => {
   assert.equal(noArduino.status, 0, noArduino.stderr)
   assert.doesNotMatch(noArduino.stdout, /Arduino boards/)
   assert.doesNotMatch(fs.readFileSync(path.join(base, 'web-only', 'package.json'), 'utf8'), / -L /)
-  assert.ok(fs.existsSync(path.join(base, 'site', 'www', 'index.html')))
+  assert.ok(fs.existsSync(path.join(base, 'site', 'devices', 'robot-arm.device.js')))
 
   const again = spawnSync(process.execPath, [BIN, 'site'], { cwd: base, encoding: 'utf8' })
   assert.equal(again.status, 1)

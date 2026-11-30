@@ -20,7 +20,8 @@ export function getNetworkAddress (){
 /**
  * @param {string|null} [auth] authentication shown in the box, e.g. 'local test: key = ID'
  * @param {string|null} [dashboard] dashboard access shown in the box when the dashboard is on
- * @param {{ web?: boolean, site?: string|null, demo?: number|null }} [pages] web pages and demo devices
+ * @param {{ web?: boolean, site?: string|null, demo?: number|null, devices?: number|null }} [pages] web pages, demo devices
+ *   and virtual devices
  */
 export function serverInfo ( server, auth = null, dashboard = null, pages = {} ){
 
@@ -79,6 +80,12 @@ export function serverInfo ( server, auth = null, dashboard = null, pages = {} )
       message += `\n\n`;
       message += chalk.green('Demo devices');
       message += `\n ${chalk.bold(prefix)}${pages.demo} devices (--demo)`;
+    }
+
+    if (pages.devices !== null && pages.devices !== undefined) {
+      message += `\n\n`;
+      message += chalk.green('Virtual devices');
+      message += `\n ${chalk.bold(prefix)}${pages.devices} file${pages.devices === 1 ? '' : 's'}`;
     }
 
 

@@ -9,6 +9,7 @@ import { serverInfo } from './serverInfo.js';
 import { createServer as createHttpServer } from 'node:http'
 import { createWebHandler, DEVICES, DEVICES_MISSING } from '../lib/web.js'
 import { startDemo, DEMO_DEVICES } from '../lib/demo.js'
+import { createDevices, deviceFiles } from '../lib/devices.js'
 import {
   Server, serverOption, replyService, sudoService, RedisService, version as iosignal_version,
   BohoAuth, FileKeyProvider, StringKeyProvider, RedisKeyProvider
@@ -48,6 +49,8 @@ program
   .option('--home <page>', 'what / shows: panel (default, with --web) or site', homePage)
   .option('--demo', 'run a few demo devices (lamp, switch, thermometer) in this process, to try the device pages')
   .option('--cors', 'let pages on other sites load /components/, /shared/, /types/ and /lib/io.js')
+  .option('--devices <path...>', 'run virtual devices: *.device.js / *.device.json files or folders of them')
+  .option('--no-devices-watch', 'do not restart devices when their files change (watched by default)')
   .option('-o, --show-options', 'print initialization options and attached service names')
   .addHelpText('after', serverHelp)
   .showHelpAfterError('Use --help for options and examples.')
@@ -81,8 +84,13 @@ if (options.webAccess === 'members' && !options.membersOnly) {
 }
 if (options.home === 'site' && options.site === undefined) program.error('--home site needs --site <folder>')
 if (options.cors && !pages) program.error('--cors needs --web or --site')
-if (pages && !DEVICES) program.error(`--web and --site ${DEVICES_MISSING}`)
+if ((pages || options.devices) && !DEVICES) program.error(`--web, --site and --devices ${DEVICES_MISSING}`)
 if (options.demo && options.membersOnly) program.error('--demo cannot be used with --members-only: the demo devices connect without a login')
+let devicePaths = []
+if (options.devices) {
+  try { devicePaths = deviceFiles(options.devices) } catch (error) { program.error(`--devices: ${error.message}`) }
+  if (!devicePaths.length) console.warn('--devices: no *.device.js or *.device.json files found (yet)')
+}
 // iosignal with server.handle() also has dashboard links and panels (the release after 9.22.0).
 const newDashboard = typeof Server.prototype.handle === 'function'
 
@@ -188,6 +196,7 @@ try {
   server.on('error', async error => {
     console.error(`Error: ${error.code === 'EADDRINUSE' ? `port ${error.port ?? ''} is already in use` : error.message}`)
     process.exitCode = 1
+    await devices?.close()
     await closeRedis(redisClient)
     process.exit()
   })
@@ -218,9 +227,12 @@ try {
     console.log('server serviceNames:', server.serviceNames)
   }
 
+  if (options.devices) server.once('ready', startDevices)
+
   setTimeout(async ()=>{
     console.log(serverInfo(server, authLabel && (options.membersOnly ? `${authLabel}, members only` : authLabel), dashboardLabel,
-      { web: Boolean(options.web), site: options.site ?? null, demo: options.demo ? DEMO_DEVICES.length : null }))
+      { web: Boolean(options.web), site: options.site ?? null, demo: options.demo ? DEMO_DEVICES.length : null,
+        devices: options.devices ? devicePaths.length : null }))
     if (server.dashboard && options.dashboardAccess?.login && !authManager && !privateServerOptions.localAuth) {
       console.warn('dashboard: admin access needs an authentication option (-d, -e, -r); nobody can log in now')
     }
@@ -245,11 +257,24 @@ function startDemoDevices() {
   })
 }
 
+let devices = null;
+// Virtual devices connect to this server over loopback, so they are in the LAN home channel.
+function startDevices() {
+  const url = options.listen !== undefined ? `ws://127.0.0.1:${server.port}` : `cong://127.0.0.1:${server.congPort}`
+  devices = createDevices({ targets: options.devices, url, watch: options.devicesWatch !== false })
+  if (options.membersOnly) console.warn('devices: with --members-only, a device needs auth (id.key) in its file to be seen')
+  server.dashboard?.panel?.('devices', {
+    title: '가상 장치', columns: ['파일', '상태', 'CID', '재시작', '오류'],
+    rows: () => devices.list().map(d => [d.name, d.state, d.cid, d.restarts, d.error]),
+  })
+}
+
 let stopping = false;
 async function shutdown() {
   if (stopping) return;
   stopping = true;
   demo?.close();
+  await devices?.close();
   if (server?.manager) {
     if (typeof server.wss?.close !== 'function') server.wss = null;
     await new Promise(resolve => server.close(resolve));
