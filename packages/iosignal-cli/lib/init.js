@@ -57,7 +57,10 @@ export function createProject(dir, { template = DEFAULT_TEMPLATE, port = DEFAULT
     if (fs.readdirSync(target).length) throw new Error(`${dir} is not empty: choose a new folder`)
   }
   fs.mkdirSync(target, { recursive: true })
-  fs.cpSync(source, target, { recursive: true, errorOnExist: true, force: false })
+  // Entry by entry: on Linux, cpSync of a folder onto the (empty) folder just made fails with EEXIST under errorOnExist.
+  for (const name of fs.readdirSync(source)) {
+    fs.cpSync(path.join(source, name), path.join(target, name), { recursive: true, errorOnExist: true, force: false })
+  }
   fs.writeFileSync(path.join(target, 'package.json'), JSON.stringify(projectPackage(packageName(target), port, arduinoPort), null, 2) + '\n')
   // npm leaves .gitignore out of packages, so it is written here.
   fs.writeFileSync(path.join(target, '.gitignore'), 'node_modules/\n*.log\n')
