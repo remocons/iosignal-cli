@@ -284,9 +284,10 @@ test('real CLI runs virtual devices: found by #search, an invalid file waits for
 const { Server } = await import('iosignal')
 const newLibrary = typeof Server.prototype.handle === 'function'
 test('with --web the dashboard links to the pages, lists virtual devices; /healthz answers', { timeout: 20000, skip: !newLibrary && 'needs iosignal with server.handle() (after 9.22.0)' }, async t => {
-  const server = launch(['bin/io-server.js', '-l', '0', '--web', '--dashboard', '--devices', `${DEVICES}/examples/lamp.device.js`])
+  // A device of the io-init starter (iosignal 10.4.0 no longer ships example devices).
+  const server = launch(['bin/io-server.js', '-l', '0', '--web', '--dashboard', '--devices', 'templates/starter/devices/living-lamp.device.js'])
   t.after(() => stop(server))
-  await until(() => /http:\/\/localhost:\d+\/dashboard/.test(server.output) && /\[lamp\] ready/.test(server.output), server)
+  await until(() => /http:\/\/localhost:\d+\/dashboard/.test(server.output) && /\[living-lamp\] ready/.test(server.output), server)
   const base = server.output.match(/http:\/\/localhost:\d+/)[0]
   assert.deepEqual(await (await fetch(`${base}/healthz`)).json(), { status: 'ok' })
   assert.equal((await fetch(`${base}/`)).status, 200)
@@ -302,5 +303,5 @@ test('with --web the dashboard links to the pages, lists virtual devices; /healt
   assert.deepEqual(init.links, [{ label: '장치', href: '/' }])
   assert.equal(init.custom[0].id, 'devices')
   const tick = got.find(m => m.type === 'tick')
-  assert.equal(tick.custom.devices[0][0], 'lamp')
+  assert.equal(tick.custom.devices[0][0], 'living-lamp')
 })

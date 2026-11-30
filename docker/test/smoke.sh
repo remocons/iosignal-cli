@@ -16,7 +16,7 @@ docker network create "$NET" >/dev/null
 
 docker run -d $P --name "$NAME" --network "$NET" "$IMAGE" \
   -l 7777 -L 55488 --web --dashboard -a reply -e smoke.smoke-key.smoke \
-  --devices /app/node_modules/iosignal/dist/devices/examples/lamp.device.js --no-devices-watch >/dev/null
+  --devices /data/devices/living-lamp.device.js --no-devices-watch >/dev/null
 
 # wait for the health check
 i=0

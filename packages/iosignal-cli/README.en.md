@@ -2,7 +2,7 @@
 
 [한국어](README.md) | [English](README.en.md)
 
-The CLI package version is **10.3.1** and uses IOSignal **10.3.0** or later. From 10.3.0 io-server limits nothing by default; turn quotas and connection limits on with `-q`, `--quotas` and `--connection-limits` ([Help and server output options](#help-and-server-output-options)). In 10.0.0 login and encryption moved to standard Ascon (boho 3), so logins are not compatible with 9.x clients and devices. Register device keys in auth files and Redis again with io-server 10.0.0 (anonymous connections are unchanged). 9.23.1 adds the `io-init` command, which creates a folder of example pages and virtual devices ([Starter folder: `io-init`](#starter-folder-io-init)). In 9.23.0 io-server serves, on the same port, a device control page (`--web`), your own pages (`--site`), virtual devices (`--devices`) and a dashboard (`--dashboard`), and there is a new `io-device` command ([Web pages and virtual devices](#web-pages-and-virtual-devices)). Since 9.0.0 authentication entries use a role and a quota profile instead of a level, and server output options were renamed. Coming from 8.x, see [Upgrading from 8.x](#upgrading-from-8x).
+The CLI package version is **10.4.0** and uses IOSignal **10.4.0** or later. 10.4.0 adds `--demo` (a few demo devices in the server process), and virtual devices run with the runner of IOSignal 10.4.0. From 10.3.0 io-server limits nothing by default; turn quotas and connection limits on with `-q`, `--quotas` and `--connection-limits` ([Help and server output options](#help-and-server-output-options)). In 10.0.0 login and encryption moved to standard Ascon (boho 3), so logins are not compatible with 9.x clients and devices. Register device keys in auth files and Redis again with io-server 10.0.0 (anonymous connections are unchanged). 9.23.1 adds the `io-init` command, which creates a folder of example pages and virtual devices ([Starter folder: `io-init`](#starter-folder-io-init)). In 9.23.0 io-server serves, on the same port, a device control page (`--web`), your own pages (`--site`), virtual devices (`--devices`) and a dashboard (`--dashboard`), and there is a new `io-device` command ([Web pages and virtual devices](#web-pages-and-virtual-devices)). Since 9.0.0 authentication entries use a role and a quota profile instead of a level, and server output options were renamed. Coming from 8.x, see [Upgrading from 8.x](#upgrading-from-8x).
 
 iosignal-cli runs an IOSignal server or an interactive client.
 
@@ -261,7 +261,7 @@ It does not write into a folder that exists and is not empty.
 - **`--devices <path...>`:** each `*.device.js` / `*.device.json` file is one virtual device (one process). They connect over loopback,
   so they are in the LAN home channel. A changed file restarts its device (`--no-devices-watch` turns that off); an invalid file waits
   for a fix. Device code runs with io-server's rights: run only files you trust. Format: `io-device --help`; examples:
-  `iosignal/devices/examples`.
+  the `devices/` folder that `io-init` makes.
 - **`--dashboard [path]`:** the server status page (default `/dashboard`). `--dashboard-access`: `open` (default, for a LAN), `admin`
   (an admin account logs in), `token` (`IOSIGNAL_DASHBOARD_TOKEN`) or `token:<value>`. With `--devices` it lists the virtual devices.
 - **`--trust-proxy`:** when `X-Forwarded-For` sets a client's address (and so its home channel): `private` (default: a proxy on the

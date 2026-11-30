@@ -83,7 +83,7 @@ test('--cors, --home site, login page, site only', { skip }, async t => {
 })
 
 test('the building blocks come from iosignal/devices', { skip }, () => {
-  for (const file of ['components/iosignal-devices.js', 'shared/discovery.js', 'types/index.json', 'runner/device-runner.js', 'examples/lamp.device.js']) {
+  for (const file of ['components/iosignal-devices.js', 'shared/discovery.js', 'types/index.json', 'runner/device-runner.js']) {
     assert.ok(fs.existsSync(path.join(DEVICES, file)), file)
   }
 })
