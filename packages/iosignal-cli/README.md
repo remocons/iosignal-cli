@@ -223,12 +223,13 @@ node test_auth_redis/server-auth-redis.js
 
 io-server는 WebSocket 포트(`-l`)에서 웹 페이지도 제공합니다. 장치 화면과 규칙은 iosignal 패키지의 `iosignal/devices`에서 옵니다.
 
-가상 장치를 실행하는 기능(`--devices`, `io-device`)은 다음 배포에서 빠집니다(2026-11-30 결정).
+가상 장치를 실행하는 기능(`--devices`, `io-device`)은 다음 배포에서 빠집니다(2026-11-30 결정). 대신 `--demo`가 서버 안에서 데모 장치 셋(전등 `light.1`, 4구 스위치 `switch4.1`, 온습도 `thermo-hygrometer.1`)을 띄워, 보드 없이도 장치 페이지를 시험할 수 있습니다. 데모 장치는 로그인하지 않으므로 `-M`과 함께 쓸 수 없습니다.
 
 ```sh
 io-server -l 7777 -L 8888 --web                     # http://<주소>:7777/ 장치 제어 페이지
 io-server -l 7777 --web --site ./www                 # ./www를 /site/로 제공
 io-server -l 7777 --web --dashboard                  # /dashboard 서버 상태 페이지
+io-server -l 7777 --web --demo                       # 데모 장치 셋과 함께
 ```
 
 ### 시작용 폴더 `io-init`
@@ -239,7 +240,7 @@ io-server -l 7777 --web --dashboard                  # /dashboard 서버 상태 
 npx -p iosignal-cli io-init my-home      # 폴더 만들기 (--port 8080, --arduino-port 0, --install)
 cd my-home
 npm install
-npm start                                # io-server -l 7777 -L 55488 --web --site ./www --dashboard
+npm start                                # io-server -l 7777 -L 55488 --web --site ./www --dashboard --demo
 ```
 
 `http://localhost:7777/site/`를 엽니다. 폴더에는 다음이 들어 있습니다.

@@ -18,14 +18,14 @@ npm start
    └─ style.css
 ```
 
-페이지에 나오는 장치는 이 서버에 붙은 장치입니다: 아두이노 보드(아래), 같은 서버에 붙은 다른 앱이나 프로그램의 장치. 가상 장치를 실행하는 기능은 2026-11-30에 iosignal-cli에서 뺐습니다.
+페이지에 나오는 장치는 이 서버에 붙은 장치입니다: `--demo`가 서버 안에서 띄우는 데모 장치 셋(전등, 4구 스위치, 온습도), 아두이노 보드(아래), 같은 서버에 붙은 다른 앱이나 프로그램의 장치. 데모 장치가 필요 없으면 `package.json`의 `start`에서 `--demo`를 지웁니다.
 
 ## 실행
 
 `npm start`는 `package.json`의 다음 명령을 실행합니다. 이 폴더의 `node_modules`에 설치된 iosignal-cli를 쓰므로 전역 설치가 필요 없습니다.
 
 ```sh
-io-server -l 7777 -L 55488 --web --site ./www --dashboard
+io-server -l 7777 -L 55488 --web --site ./www --dashboard --demo
 ```
 
 | 스크립트 | 하는 일 |

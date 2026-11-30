@@ -20,7 +20,7 @@ export function getNetworkAddress (){
 /**
  * @param {string|null} [auth] authentication shown in the box, e.g. 'local test: key = ID'
  * @param {string|null} [dashboard] dashboard access shown in the box when the dashboard is on
- * @param {{ web?: boolean, site?: string|null }} [pages] web pages
+ * @param {{ web?: boolean, site?: string|null, demo?: number|null }} [pages] web pages and demo devices
  */
 export function serverInfo ( server, auth = null, dashboard = null, pages = {} ){
 
@@ -73,6 +73,12 @@ export function serverInfo ( server, auth = null, dashboard = null, pages = {} )
       message += chalk.green('Web');
       if (pages.web) message += `\n ${chalk.bold('- Devices:')}  http://${ip}:${server.port}/`;
       if (pages.site) message += `\n ${chalk.bold('- Site:')}     http://${ip}:${server.port}/site/  (${pages.site})`;
+    }
+
+    if (pages.demo) {
+      message += `\n\n`;
+      message += chalk.green('Demo devices');
+      message += `\n ${chalk.bold(prefix)}${pages.demo} devices (--demo)`;
     }
 
 

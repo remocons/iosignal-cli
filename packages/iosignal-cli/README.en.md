@@ -222,12 +222,13 @@ One-off examples close Redis connections when finished and exit with code 1 on e
 
 io-server also serves web pages on its WebSocket port (`-l`). The device screens and rules come from the iosignal package (`iosignal/devices`).
 
-Running virtual devices (`--devices`, `io-device`) leaves the CLI with the next release (decided on 2026-11-30).
+Running virtual devices (`--devices`, `io-device`) leaves the CLI with the next release (decided on 2026-11-30). Instead, `--demo` runs three demo devices in the server process (a lamp `light.1`, a 4-way switch `switch4.1`, a thermometer `thermo-hygrometer.1`), so the device pages can be tried without a board. The demo devices do not log in, so `--demo` cannot be combined with `-M`.
 
 ```sh
 io-server -l 7777 -L 8888 --web                     # device control page at http://<host>:7777/
 io-server -l 7777 --web --site ./www                 # ./www served at /site/
 io-server -l 7777 --web --dashboard                  # server status page at /dashboard
+io-server -l 7777 --web --demo                       # with three demo devices
 ```
 
 ### Starter folder: `io-init`
@@ -238,7 +239,7 @@ Creates a folder with example pages. Try it with npx, without a global install.
 npx -p iosignal-cli io-init my-home      # create the folder (--port 8080, --arduino-port 0, --install)
 cd my-home
 npm install
-npm start                                # io-server -l 7777 -L 55488 --web --site ./www --dashboard
+npm start                                # io-server -l 7777 -L 55488 --web --site ./www --dashboard --demo
 ```
 
 Open `http://localhost:7777/site/`. The folder holds:

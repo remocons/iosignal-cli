@@ -33,7 +33,7 @@ test('createProject copies the template and writes package.json and .gitignore',
   const written = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
   assert.equal(written.name, 'my-home')
   assert.equal(written.private, true)
-  assert.equal(written.scripts.start, 'io-server -l 8080 -L 55488 --web --site ./www --dashboard')
+  assert.equal(written.scripts.start, 'io-server -l 8080 -L 55488 --web --site ./www --dashboard --demo')
   assert.equal(written.dependencies['iosignal-cli'], `^${pkg.version}`)
 })
 
@@ -58,9 +58,9 @@ test('package names come from the folder name', () => {
 })
 
 test('the Arduino (CongSocket) port is open by default, can move or be left closed', t => {
-  assert.equal(projectPackage('a').scripts.start, 'io-server -l 7777 -L 55488 --web --site ./www --dashboard')
-  assert.equal(projectPackage('a', 7777, 9000).scripts.start, 'io-server -l 7777 -L 9000 --web --site ./www --dashboard')
-  assert.equal(projectPackage('a', 7777, 0).scripts.start, 'io-server -l 7777 --web --site ./www --dashboard')
+  assert.equal(projectPackage('a').scripts.start, 'io-server -l 7777 -L 55488 --web --site ./www --dashboard --demo')
+  assert.equal(projectPackage('a', 7777, 9000).scripts.start, 'io-server -l 7777 -L 9000 --web --site ./www --dashboard --demo')
+  assert.equal(projectPackage('a', 7777, 0).scripts.start, 'io-server -l 7777 --web --site ./www --dashboard --demo')
   const base = tempDir(t)
   assert.throws(() => createProject(path.join(base, 'same'), { port: 9000, arduinoPort: 9000 }), /both 9000/)
   assert.equal(fs.existsSync(path.join(base, 'same')), false)

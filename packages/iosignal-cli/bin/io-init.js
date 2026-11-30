@@ -24,7 +24,7 @@ Examples:
 Then:
   cd my-home
   npm install
-  npm start            io-server -l ${DEFAULT_PORT} -L ${ARDUINO_PORT} --web --site ./www --dashboard
+  npm start            io-server -l ${DEFAULT_PORT} -L ${ARDUINO_PORT} --web --site ./www --dashboard --demo
                        open http://localhost:${DEFAULT_PORT}/site/
                        boards: server = this computer's address (ioip), port ${ARDUINO_PORT}`)
   .showHelpAfterError('Use --help for options and examples.')

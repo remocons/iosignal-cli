@@ -8,6 +8,7 @@ import { serverHelp } from '../lib/help.js'
 import { serverInfo } from './serverInfo.js';
 import { createServer as createHttpServer } from 'node:http'
 import { createWebHandler, DEVICES, DEVICES_MISSING } from '../lib/web.js'
+import { startDemo, DEMO_DEVICES } from '../lib/demo.js'
 import {
   Server, serverOption, replyService, sudoService, RedisService, version as iosignal_version,
   BohoAuth, FileKeyProvider, StringKeyProvider, RedisKeyProvider
@@ -45,6 +46,7 @@ program
   .option('--web-access <mode>', 'home (default: devices in the home channel) or members (the page asks for an ID and key; needs -M)', webAccess)
   .option('--site <folder>', 'serve your own pages from this folder at /site/')
   .option('--home <page>', 'what / shows: panel (default, with --web) or site', homePage)
+  .option('--demo', 'run a few demo devices (lamp, switch, thermometer) in this process, to try the device pages')
   .option('--cors', 'let pages on other sites load /components/, /shared/, /types/ and /lib/io.js')
   .option('-o, --show-options', 'print initialization options and attached service names')
   .addHelpText('after', serverHelp)
@@ -80,6 +82,7 @@ if (options.webAccess === 'members' && !options.membersOnly) {
 if (options.home === 'site' && options.site === undefined) program.error('--home site needs --site <folder>')
 if (options.cors && !pages) program.error('--cors needs --web or --site')
 if (pages && !DEVICES) program.error(`--web and --site ${DEVICES_MISSING}`)
+if (options.demo && options.membersOnly) program.error('--demo cannot be used with --members-only: the demo devices connect without a login')
 // iosignal with server.handle() also has dashboard links and panels (the release after 9.22.0).
 const newDashboard = typeof Server.prototype.handle === 'function'
 
@@ -204,6 +207,8 @@ try {
     console.log('registed service names', server.serviceNames)
   }
 
+  if (options.demo) server.once('ready', startDemoDevices)
+
   if (options.showOptions) {
     console.log('global ServerOptions:', serverOption)
     const shown = { ...privateServerOptions }
@@ -215,7 +220,7 @@ try {
 
   setTimeout(async ()=>{
     console.log(serverInfo(server, authLabel && (options.membersOnly ? `${authLabel}, members only` : authLabel), dashboardLabel,
-      { web: Boolean(options.web), site: options.site ?? null }))
+      { web: Boolean(options.web), site: options.site ?? null, demo: options.demo ? DEMO_DEVICES.length : null }))
     if (server.dashboard && options.dashboardAccess?.login && !authManager && !privateServerOptions.localAuth) {
       console.warn('dashboard: admin access needs an authentication option (-d, -e, -r); nobody can log in now')
     }
@@ -229,10 +234,22 @@ try {
   process.exitCode = 1;
 }
 
+let demo = null;
+// Demo devices connect to this server over loopback, so they are in the LAN home channel.
+function startDemoDevices() {
+  const url = options.listen !== undefined ? `ws://127.0.0.1:${server.port}` : `cong://127.0.0.1:${server.congPort}`
+  demo = startDemo({ url, log: line => console.warn(line) })
+  server.dashboard?.panel?.('demo', {
+    title: '데모 장치', columns: ['이름', 'CID', '상태'],
+    rows: () => demo.list().map(d => [d.name, d.cid, d.state]),
+  })
+}
+
 let stopping = false;
 async function shutdown() {
   if (stopping) return;
   stopping = true;
+  demo?.close();
   if (server?.manager) {
     if (typeof server.wss?.close !== 'function') server.wss = null;
     await new Promise(resolve => server.close(resolve));
