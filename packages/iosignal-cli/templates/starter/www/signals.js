@@ -39,11 +39,21 @@ function render() {
     return tr
   })
   $('devices').replaceChildren(...rows)
-  const current = $('target').value
-  const options = shown.filter(([cid]) => !cid.startsWith('#'))
-    .map(([cid, d]) => new Option(`${parseName(d.name ?? '').name || cid} (${cid})`, cid))
-  $('target').replaceChildren(...options)
-  if (options.some(option => option.value === current)) $('target').value = current
+  renderTargets(shown)
+}
+
+// 명령 대상 목록은 장치 목록이나 이름이 바뀔 때만 다시 만듭니다. 상태가 올 때마다 옵션을 바꾸면
+// 펼쳐 둔 목록이 닫혀서(자주 상태를 보내는 장치가 있으면) 장치를 고를 수 없습니다.
+function renderTargets(shown) {
+  const select = $('target')
+  const wanted = shown.filter(([cid]) => !cid.startsWith('#'))
+    .map(([cid, d]) => [cid, `${parseName(d.name ?? '').name || cid} (${cid})`])
+  const same = wanted.length === select.options.length &&
+    wanted.every(([cid, label], i) => select.options[i].value === cid && select.options[i].text === label)
+  if (same) return
+  const current = select.value
+  select.replaceChildren(...wanted.map(([cid, label]) => new Option(label, cid)))
+  if (wanted.some(([cid]) => cid === current)) select.value = current
 }
 
 // 장치마다 묶음 이름 하나로 구독합니다: 실행 중에 생겼다 없어지는 구독은 io.link()로 붙이고
