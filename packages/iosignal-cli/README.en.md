@@ -224,12 +224,16 @@ io-server also serves web pages on its WebSocket port (`-l`). The device screens
 
 To try the device pages without device files, `--demo` runs three demo devices in the server process (a lamp `light.1`, a 4-way switch `switch4.1`, a thermometer `thermo-hygrometer.1`), so the device pages can be tried without a board. The demo devices do not log in, so `--demo` cannot be combined with `-M`.
 
+`io-server --demo` with no ports is a quick demo: the device page on 7777 and CongSocket on 8888 (a free port, with a note, when one is taken), and the device page opens in the browser (`--no-open` to skip). With `-l` or `-L`, `--demo` only adds the demo devices on those ports as before.
+
 ```sh
 io-server -l 7777 -L 8888 --web                     # device control page at http://<host>:7777/
 io-server -l 7777 --web --site ./www                 # ./www served at /site/
 io-server -l 7777 --web --devices ./devices          # run virtual devices
 io-server -l 7777 --web --dashboard                  # server status page at /dashboard
+io-server --demo                                     # quick demo: 7777/8888, opens the browser
 io-server -l 7777 --web --demo                       # with three demo devices
+io-server -l 7777 --web --open                       # open the device page in the default browser
 io-device ./devices -c wss://io.iosignal.net/ws      # virtual devices on another broker, no server
 ```
 
@@ -241,7 +245,7 @@ Creates a folder with example pages and virtual devices. Try it with npx, withou
 npx -p iosignal-cli io-init my-home      # create the folder (--port 8080, --arduino-port 0, --install)
 cd my-home
 npm install
-npm start                                # io-server -l 7777 -L 55488 --web --site ./www --devices ./devices --dashboard
+npm start                                # io-server -l 7777 -L 55488 --web --site ./www --devices ./devices --dashboard --open
 ```
 
 Open `http://localhost:7777/site/`. The folder holds:
@@ -264,6 +268,9 @@ It does not write into a folder that exists and is not empty.
   the `devices/` folder that `io-init` makes.
 - **`--dashboard [path]`:** the server status page (default `/dashboard`). `--dashboard-access`: `open` (default, for a LAN), `admin`
   (an admin account logs in), `token` (`IOSIGNAL_DASHBOARD_TOKEN`) or `token:<value>`. With `--devices` it lists the virtual devices.
+- **`--open`:** once the server is up, open `http://localhost:<port>/` (the device page) in the default browser; without `--web`,
+  the `--site` pages at `/site/`, else the dashboard. With no page to show, the server does not start. Uses `open` on macOS,
+  `xdg-open` on Linux and `start` on Windows.
 - **`--trust-proxy`:** when `X-Forwarded-For` sets a client's address (and so its home channel): `private` (default: a proxy on the
   same host or a private network), `always`, `never`, or a number of proxy hops.
 - `GET /healthz` answers `{"status":"ok"}` (for container health checks). A port already in use ends io-server with

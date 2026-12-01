@@ -3,6 +3,26 @@ const networkInterfaces = getNetworkInterfaces();
 import chalk from 'chalk';
 import boxen from 'boxen';
 
+/**
+ * Whether to print clickable links (OSC 8). On when the output is a terminal;
+ * FORCE_HYPERLINK=1 turns it on, FORCE_HYPERLINK=0 or NO_HYPERLINK turns it off.
+ */
+export function hyperlinksOn (stream = process.stdout, env = process.env) {
+  if (env.FORCE_HYPERLINK !== undefined) return env.FORCE_HYPERLINK !== '0'
+  if (env.NO_HYPERLINK || env.TERM === 'dumb' || env.CI) return false
+  // macOS Terminal does not support OSC 8; it opens plain http:// text with ⌘-click instead.
+  if (env.TERM_PROGRAM === 'Apple_Terminal') return false
+  return Boolean(stream?.isTTY)
+}
+
+/** Text that opens url when clicked in the terminal; the text alone when links are off. */
+export function link (text, url = text, on = hyperlinksOn()) {
+  // Addresses a browser can open are underlined in cyan, so they read as links even where the terminal
+  // does not mark them (macOS Terminal opens them with ⌘-double-click).
+  const shown = text.startsWith('http') ? chalk.cyan.underline(text) : text
+  return on ? `\u001B]8;;${url}\u0007${shown}\u001B]8;;\u0007` : shown
+}
+
 
 export function getNetworkAddress (){
     for (const interfaceDetails of Object.values(networkInterfaces)) {
@@ -49,8 +69,10 @@ export function serverInfo ( server, auth = null, dashboard = null, pages = {} )
       message += `\n\n`;
       message += chalk.green('IOSignal Over WebSocket');
       message += chalk.yellow('\n\n Web Browser & Node.js');
-      message += `\n ${chalk.bold(`${prefix}Local:`)}${space}ws://localhost:${server.port}`;
-      message += `\n ${chalk.bold('- Network:')}  ws://${ip}:${server.port}`;
+      // A browser cannot open ws://, so these link to the web page on the same port when it is served.
+      const wsLink = host => pages.web ? link(`ws://${host}:${server.port}`, `http://${host}:${server.port}/`) : `ws://${host}:${server.port}`
+      message += `\n ${chalk.bold(`${prefix}Local:`)}${space}${wsLink('localhost')}`;
+      message += `\n ${chalk.bold('- Network:')}  ${wsLink(ip)}`;
     }else{
 
     }
@@ -72,8 +94,16 @@ export function serverInfo ( server, auth = null, dashboard = null, pages = {} )
     if (pages.web || pages.site) {
       message += `\n\n`;
       message += chalk.green('Web');
-      if (pages.web) message += `\n ${chalk.bold('- Devices:')}  http://${ip}:${server.port}/`;
-      if (pages.site) message += `\n ${chalk.bold('- Site:')}     http://${ip}:${server.port}/site/  (${pages.site})`;
+      if (pages.web) {
+        message += chalk.yellow('\n\n Devices');
+        message += `\n ${chalk.bold(`${prefix}Local:`)}${space}${link(`http://localhost:${server.port}/`)}`;
+        message += `\n ${chalk.bold('- Network:')}  ${link(`http://${ip}:${server.port}/`)}`;
+      }
+      if (pages.site) {
+        message += chalk.yellow(`\n\n Site (${pages.site})`);
+        message += `\n ${chalk.bold(`${prefix}Local:`)}${space}${link(`http://localhost:${server.port}/site/`)}`;
+        message += `\n ${chalk.bold('- Network:')}  ${link(`http://${ip}:${server.port}/site/`)}`;
+      }
     }
 
     if (pages.demo) {
@@ -93,8 +123,8 @@ export function serverInfo ( server, auth = null, dashboard = null, pages = {} )
       const path = server.dashboard.path
       message += `\n\n`;
       message += chalk.green('Dashboard');
-      message += `\n ${chalk.bold(`${prefix}Local:`)}${space}http://localhost:${server.port}${path}`;
-      message += `\n ${chalk.bold('- Network:')}  http://${ip}:${server.port}${path}`;
+      message += `\n ${chalk.bold(`${prefix}Local:`)}${space}${link(`http://localhost:${server.port}${path}`)}`;
+      message += `\n ${chalk.bold('- Network:')}  ${link(`http://${ip}:${server.port}${path}`)}`;
       if (dashboard) message += `\n ${chalk.bold(prefix)}access: ${dashboard}`;
     }
 

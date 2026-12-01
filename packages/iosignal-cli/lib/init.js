@@ -34,7 +34,7 @@ export function projectPackage(name, port = DEFAULT_PORT, arduinoPort = ARDUINO_
     private: true,
     description: 'IOSignal pages and virtual devices',
     scripts: {
-      start: `io-server -l ${port}${cong} --web --site ./www --devices ./devices --dashboard`,
+      start: `io-server -l ${port}${cong} --web --site ./www --devices ./devices --dashboard --open`,
       devices: `io-device ./devices -c ws://localhost:${port} -w`,
     },
     dependencies: { 'iosignal-cli': `^${pkg.version}` },

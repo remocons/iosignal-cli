@@ -10,6 +10,8 @@ import { createServer as createHttpServer } from 'node:http'
 import { createWebHandler, DEVICES, DEVICES_MISSING } from '../lib/web.js'
 import { startDemo, DEMO_DEVICES } from '../lib/demo.js'
 import { createDevices, deviceFiles } from '../lib/devices.js'
+import { openPath, openBrowser } from '../lib/open.js'
+import { portOrAny } from '../lib/ports.js'
 import {
   Server, serverOption, replyService, sudoService, RedisService, version as iosignal_version,
   BohoAuth, FileKeyProvider, StringKeyProvider, RedisKeyProvider
@@ -51,6 +53,8 @@ program
   .option('--cors', 'let pages on other sites load /components/, /shared/, /types/ and /lib/io.js')
   .option('--devices <path...>', 'run virtual devices: *.device.js / *.device.json files or folders of them')
   .option('--no-devices-watch', 'do not restart devices when their files change (watched by default)')
+  .option('--open', 'open the device page (or --site, --dashboard) in the default browser once the server is up')
+  .option('--no-open', 'do not open the browser (io-server --demo alone opens it)')
   .option('-o, --show-options', 'print initialization options and attached service names')
   .addHelpText('after', serverHelp)
   .showHelpAfterError('Use --help for options and examples.')
@@ -66,8 +70,21 @@ function homePage(value) {
 }
 
 const options = program.opts()
+// Quick demo: io-server --demo with no ports serves the device page on 7777 and CongSocket on 8888
+// (a free port when one is taken) and opens the browser. With -l or -L, --demo only adds the devices.
+const DEMO_PORT = 7777
+const DEMO_CONG_PORT = 8888
+let quickDemo = null
+if (options.demo && options.listen === undefined && options.listenCongport === undefined) {
+  options.listen = await portOrAny(DEMO_PORT)
+  options.listenCongport = await portOrAny(DEMO_CONG_PORT)
+  options.web = true
+  if (options.open === undefined) options.open = true
+  quickDemo = [[DEMO_PORT, options.listen], [DEMO_CONG_PORT, options.listenCongport]]
+    .filter(([wanted, got]) => wanted !== got).map(([wanted]) => `port ${wanted} is in use, using a free port`)
+}
 if (options.listen === undefined && options.listenCongport === undefined) {
-  program.error('specify --listen <port> or --listen-congport <port>')
+  program.error('specify --listen <port> or --listen-congport <port>, or try: io-server --demo')
 }
 const authOptions = ['authFile', 'authParam', 'authRedis', 'idKey', 'sharedKey'].filter(name => options[name] !== undefined)
 if ((options.idKey || options.sharedKey !== undefined) && authOptions.length > 1) {
@@ -84,6 +101,9 @@ if (options.webAccess === 'members' && !options.membersOnly) {
 }
 if (options.home === 'site' && options.site === undefined) program.error('--home site needs --site <folder>')
 if (options.cors && !pages) program.error('--cors needs --web or --site')
+const openTarget = options.open ? openPath({ web: Boolean(options.web), site: options.site ?? null, home: options.home ?? 'panel',
+  dashboard: options.dashboard === undefined ? null : (options.dashboard === true ? '/dashboard' : options.dashboard) }) : null
+if (options.open && !openTarget) program.error('--open needs a page to show: --web, --site or --dashboard')
 if ((pages || options.devices) && !DEVICES) program.error(`--web, --site and --devices ${DEVICES_MISSING}`)
 if (options.demo && options.membersOnly) program.error('--demo cannot be used with --members-only: the demo devices connect without a login')
 let devicePaths = []
@@ -236,6 +256,8 @@ try {
     if (server.dashboard && options.dashboardAccess?.login && !authManager && !privateServerOptions.localAuth) {
       console.warn('dashboard: admin access needs an authentication option (-d, -e, -r); nobody can log in now')
     }
+    for (const note of quickDemo ?? []) console.log(`demo: ${note}`)
+    if (openTarget && server.port) openBrowser(`http://localhost:${server.port}${openTarget}`)
     if ( server.port === null && server.congPort === null ) {
       await closeRedis(redisClient);
     }

@@ -97,6 +97,9 @@ Demo devices:
   (thermo-hygrometer.1) in this process. They connect over loopback, so the
   device page (--web) and pages in the same home channel show and control them.
   They are anonymous: not usable with --members-only.
+  io-server --demo alone is a quick demo: the device page on port 7777 and
+  CongSocket on 8888 (a free port when one is taken), and it opens the browser
+  (--no-open to skip). With -l or -L, --demo only adds the devices.
 
 Behind a proxy:
   A client's address decides its home channel (# tags), so it must be right.
@@ -109,6 +112,7 @@ Redis:
   and REDIS_PORT (default: 6379). Connect timeout: 5000 ms; no auto-reconnect.
 
 Examples:
+  io-server --demo                    # quick demo: ports 7777/8888, opens the browser
   io-server -l 7777
   io-server -L 8888
   io-server -l 7777 -L 8888 -t 50000
@@ -121,6 +125,7 @@ Examples:
   io-server -l 7777 -m 5000 -s
   io-server -l 7777 -L 8888 --dashboard
   io-server -l 7777 --web --demo
+  io-server -l 7777 --web --open      # opens http://localhost:7777/ in the browser
   io-server -l 7777 -d ./auth.json --dashboard --dashboard-access admin
   io-server -l 7777 --trust-proxy never
 

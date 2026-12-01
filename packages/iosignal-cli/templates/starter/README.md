@@ -46,7 +46,7 @@ npm start
 `npm start`는 `package.json`의 다음 명령을 실행합니다. 이 폴더의 `node_modules`에 설치된 iosignal-cli를 쓰므로 전역 설치가 필요 없습니다.
 
 ```sh
-io-server -l 7777 -L 55488 --web --site ./www --devices ./devices --dashboard
+io-server -l 7777 -L 55488 --web --site ./www --devices ./devices --dashboard --open
 ```
 
 | 스크립트 | 하는 일 |

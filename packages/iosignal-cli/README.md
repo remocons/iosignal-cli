@@ -225,12 +225,16 @@ io-server는 WebSocket 포트(`-l`)에서 웹 페이지도 제공합니다. 장�
 
 가상 장치 파일 없이 장치 페이지만 시험할 때는 `--demo`가 서버 안에서 데모 장치 셋(전등 `light.1`, 4구 스위치 `switch4.1`, 온습도 `thermo-hygrometer.1`)을 띄워, 보드 없이도 장치 페이지를 시험할 수 있습니다. 데모 장치는 로그인하지 않으므로 `-M`과 함께 쓸 수 없습니다.
 
+포트 없이 `io-server --demo`만 입력하면 바로 해 보는 데모가 됩니다. 장치 페이지를 7777, CongSocket을 8888에 열고(이미 쓰는 포트면 빈 포트를 골라 알려 줌) 브라우저로 장치 페이지를 엽니다(`--no-open`이면 열지 않음). `-l`이나 `-L`을 주면 지금처럼 그 포트에 데모 장치만 더합니다.
+
 ```sh
 io-server -l 7777 -L 8888 --web                     # http://<주소>:7777/ 장치 제어 페이지
 io-server -l 7777 --web --site ./www                 # ./www를 /site/로 제공
 io-server -l 7777 --web --devices ./devices          # 가상 장치 실행
 io-server -l 7777 --web --dashboard                  # /dashboard 서버 상태 페이지
+io-server --demo                                     # 바로 해 보기: 7777/8888, 브라우저 열기
 io-server -l 7777 --web --demo                       # 데모 장치 셋과 함께
+io-server -l 7777 --web --open                       # 서버가 뜨면 기본 브라우저로 장치 페이지 열기
 io-device ./devices -c wss://io.iosignal.net/ws      # 서버 없이 다른 브로커에 가상 장치만
 ```
 
@@ -242,7 +246,7 @@ io-device ./devices -c wss://io.iosignal.net/ws      # 서버 없이 다른 브�
 npx -p iosignal-cli io-init my-home      # 폴더 만들기 (--port 8080, --arduino-port 0, --install)
 cd my-home
 npm install
-npm start                                # io-server -l 7777 -L 55488 --web --site ./www --devices ./devices --dashboard
+npm start                                # io-server -l 7777 -L 55488 --web --site ./www --devices ./devices --dashboard --open
 ```
 
 `http://localhost:7777/site/`를 엽니다. 폴더에는 다음이 들어 있습니다.
@@ -263,6 +267,8 @@ npm start                                # io-server -l 7777 -L 55488 --web --si
   io-server와 같은 권한으로 실행되니 믿을 수 있는 파일만 쓰세요. 형식은 `io-device --help`, 예제는 `io-init`이 만드는 폴더의 `devices/`.
 - **`--dashboard [경로]`:** 서버 상태 페이지(기본 `/dashboard`). `--dashboard-access`는 `open`(기본, LAN용), `admin`(admin 계정 로그인),
   `token`(`IOSIGNAL_DASHBOARD_TOKEN`) 또는 `token:<값>`. `--devices`를 쓰면 가상 장치 표가 함께 나옵니다.
+- **`--open`:** 서버가 뜨면 기본 브라우저로 `http://localhost:<포트>/`(장치 페이지)를 엽니다. `--web`이 없으면 `--site`의 `/site/`,
+  그것도 없으면 대시보드를 엽니다. 열 페이지가 없으면 시작하지 않습니다. macOS는 `open`, 리눅스는 `xdg-open`, 윈도우는 `start`를 씁니다.
 - **`--trust-proxy`:** 접속 주소(그리고 홈채널)를 정할 때 `X-Forwarded-For`를 믿을지: `private`(기본, 같은 호스트·사설망의 프록시),
   `always`, `never`, 또는 프록시 단계 수.
 - `GET /healthz`는 `{"status":"ok"}`로 답합니다(컨테이너 헬스체크용). 포트가 이미 쓰이면 `port N is already in use`를 출력하고 끝납니다.
