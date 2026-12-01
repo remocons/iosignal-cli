@@ -4,6 +4,6 @@
   "description": "Pinned npm packages installed into the IOSignal server image. Bump both versions together and run npm install --package-lock-only.",
   "dependencies": {
     "iosignal": "10.4.0",
-    "iosignal-cli": "10.4.0"
+    "iosignal-cli": "10.4.1"
   }
 }
