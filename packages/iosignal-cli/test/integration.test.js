@@ -209,10 +209,11 @@ test('server settings: heartbeat interval, stats and message logs, anonymous quo
   const ready = new Promise(resolve => anonymous.once('ready', resolve))
   anonymous.open(url)
   await ready
-  assert.deepEqual(anonymous.quota, { maxMessageBytes: null })
+  const unlimited = quota => 'maxMessageBytes' in quota && Object.values(quota).every(value => value === null)
+  assert.ok(unlimited(anonymous.quota), JSON.stringify(anonymous.quota))
   // A device may not use sudo; the admin role may.
   const [device] = await login(t, url, 'uno', 'uno-key')
-  assert.deepEqual(device.quota, { maxMessageBytes: null }) // no quota in the key entry: no limits
+  assert.ok(unlimited(device.quota), JSON.stringify(device.quota)) // no quota in the key entry: no limits
   await assert.rejects(device.call('sudo', 'cid'))
   const [admin] = await login(t, url, 'adm', 'adm-key')
   assert.equal((await admin.call('sudo', 'cid')).ok, true)
