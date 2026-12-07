@@ -80,7 +80,7 @@ export async function run(mode, args, options, streams = {}) {
   session.on('pong', (target, ms) => pingDisplay.pong(target, ms))
   session.on('ping_timeout', (target, ms) => pingDisplay.timeout(target, ms))
   session.io.on('echo', (...payload) => { if (payload[0] !== session.flushToken) context.output(`ECHO ${format(payload)}`) })
-  session.io.on('iam_res', (...payload) => context.output(`IAM ${format(payload)}`))
+  session.on('iam', (...payload) => context.output(`IAM ${format(payload)}`))
   process.once('SIGINT', onInterrupt)
   process.once('SIGTERM', onTerminate)
   let result

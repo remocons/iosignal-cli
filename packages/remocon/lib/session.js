@@ -47,7 +47,11 @@ export class Session extends EventEmitter {
       }
     })
     this.stopping = false
-    this.io.on('ready', () => this.io.iam('remocon-cli')) // the name monitors show for this connection
+    // The name monitors show for this connection. The first iam_res after ready answers it and is not shown:
+    // 'iam' is emitted only for an iam command.
+    let naming = false
+    this.io.on('ready', () => { naming = true; this.io.iam('remocon-cli') })
+    this.io.on('iam_res', (...payload) => { if (naming) naming = false; else this.emit('iam', ...payload) })
     this.io.on('error', error => this.fail(new Error(error.message || '연결 오류')))
     this.io.on('auth_fail', () => this.fail(new Error('인증 실패')))
     this.io.on('over_size', () => this.fail(new Error('서버의 메시지 크기 quota를 초과했습니다.')))

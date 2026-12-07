@@ -208,8 +208,11 @@ process.once('exit', () => { pingDisplay.dispose(); pings.dispose() })
 // '' for a ping command (the server ping has no target), or null for any other line.
 const pingTarget = toks => toks[0] === 'ping' && toks.length === 1 ? '' : null
 
+// The first iam_res after ready answers the automatic iam below; only answers to a typed 'iam' are shown.
+let namingConnection = false
 io.on('ready', () => {
   // The name monitors show for this connection ('/iam <name>' still renames it until the next reconnect).
+  namingConnection = true
   io.iam('iosignal-cli')
   wsConsole.print(
     Console.Types.Control,
@@ -259,7 +262,7 @@ io.on('echo', (...args) => {
     Console.Colors.Yellow, 'reply')
 })
 io.on('iam_res', (...args) => {
-  // console.log('log: ', args)
+  if (namingConnection) { namingConnection = false; return }
     wsConsole.print(
     Console.Types.Incoming,
     `IAM_RES ${args}`,

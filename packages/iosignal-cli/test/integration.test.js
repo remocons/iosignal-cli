@@ -48,6 +48,9 @@ test('real CLI receives all payload args, hides messages and survives invalid bi
   client.stdin.write('help\n')
   await until(() => client.output.includes('Interactive commands'), client)
   assert.match(client.output, /aliases of subscribe/)
+  assert.doesNotMatch(client.output, /IAM_RES/) // the answer to the automatic iam is not shown
+  client.stdin.write('iam kitchen\n')
+  await until(() => /IAM_RES .*"nick":"kitchen"/.test(client.output), client)
   client.stdin.write('sig_bin cli-test -1\n')
   await until(() => client.output.includes('size must be an integer'), client)
   client.stdin.write('hide\nid\n')

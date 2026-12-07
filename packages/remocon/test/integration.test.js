@@ -71,6 +71,7 @@ test('service call and authenticated one-shot', { timeout: 10000 }, async t => {
   assert.equal(await child.done, 0, child.text)
   assert.match(child.text, /hello/)
   assert.doesNotMatch(child.text, /uno-key/)
+  assert.doesNotMatch(child.text, /IAM/) // the answer to the automatic iam is not shown
   const missing = launch(t, ['-c',url,'call','nosuch','echo'], '')
   assert.equal(await missing.done, 1, missing.text)
   assert.match(missing.text, /오류: 128 NOT_FOUND/)
@@ -85,6 +86,12 @@ test('invalid input, auth failures and refusal exit nonzero', { timeout: 15000 }
     const child = launch(t,args,'')
     assert.equal(await child.done,1,child.text)
   }
+})
+test('console shows the answer to a typed iam only', { timeout: 10000 }, async t => {
+  const { url } = await fixture(t)
+  const child = launch(t, ['-c',url], 'iam\niam kitchen\nping\nquit\n')
+  assert.equal(await child.done, 0, child.text)
+  assert.deepEqual(child.text.match(/IAM .*/g).map(line => line.match(/"nick":"([^"]*)"/)[1]), ['remocon-cli', 'kitchen'])
 })
 test('console subscriptions can be removed and close/open reused', { timeout: 10000 }, async t => {
   const { url } = await fixture(t)
