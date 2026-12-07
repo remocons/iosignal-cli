@@ -2,9 +2,9 @@
 
 [한국어](README.md) | [English](README.en.md)
 
-An image with `io-server` from the published [iosignal-cli](../packages/iosignal-cli/README.en.md) (iosignal-cli 10.4.1, iosignal 10.4.0). The versions are pinned exactly in `package.json` and `package-lock.json`.
+An image with `io-server` from the published [iosignal-cli](../packages/iosignal-cli/README.en.md) (iosignal-cli 10.18.0, iosignal 10.18.0). The versions are pinned exactly in `package.json` and `package-lock.json`.
 
-Image: `ghcr.io/remocons/iosignal` (tags `10.4.1`, `10.4`, `10`, `latest`, `10.4.1-core10.4.0`. `10.4.0`, `10.3.1` and `10.0.0` stay too. The 9.x tags stay: they cannot log in with 10.0.0 clients)
+Image: `ghcr.io/remocons/iosignal` (tags `10.18.0`, `10.18`, `10`, `latest`, `10.18.0-core10.18.0`. `10.4.1`, `10.4.0`, `10.3.1` and `10.0.0` stay too. The 9.x tags stay: they cannot log in with 10.0.0 clients)
 Platforms: `linux/amd64`, `linux/arm64`, `linux/arm/v7` (Raspberry Pi with a 32-bit OS), `linux/arm/v6` (Raspberry Pi Zero, 1)
 
 ## Run
@@ -94,6 +94,7 @@ Try `PUSH=1 IMAGE=localhost:5055/iosignal ./build.sh` against a local registry f
 
 ## Verification
 
+- 2026-12-07, 10.18.0 (iosignal 10.18.0): arm64, amd64 and arm/v7 pass the 21 smoke checks (arm64 on Apple silicon, the others under emulation). arm/v6 was not tested: under emulation even `--version` did not finish. After the push the five tags point to the same index, and a pull without login prints `CLI 10.18.0 IOSignal 10.18.0`.
 - 2026-12-01, 10.4.1 (iosignal 10.4.0, quick demo `io-server --demo` and `--open`): arm64, amd64 and arm/v7 pass the 21 smoke checks (arm64 on Apple silicon, the others under emulation). arm/v6 was not tested, as for 10.3.1. After the push the five tags are one index (four platforms), and an anonymous pull runs `--version` as `CLI 10.4.1 IOSignal 10.4.0`.
 - 2026-11-30, 10.4.0 (iosignal 10.4.0: virtual devices on its runner, `--demo` added): arm64, amd64 and arm/v7 pass the 21 smoke checks (arm64 on Apple silicon, the others under emulation). arm/v6 was not tested, as for 10.3.1 (the server does not start under emulation). After the push the five tags are one index (four platforms), and an anonymous pull runs `--version` as `CLI 10.4.0 IOSignal 10.4.0`.
 - 2026-11-29, 10.3.1 (iosignal 10.3.0, no server limits by default): arm64, amd64 and arm/v7 pass the 21 smoke checks (arm64 on Apple silicon, the others under emulation). arm/v6 was not tested: under this Mac's emulation (Docker Desktop 28.5.1) node does not start, the 10.0.0 image that passed on 11-24 behaves the same and the base image is pinned to the same sha, so it is taken as an emulation problem, not an image problem.
