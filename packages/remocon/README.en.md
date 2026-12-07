@@ -2,7 +2,7 @@
 
 [한국어](README.md) | [English](README.en.md)
 
-The remocon package version is **10.18.0** and uses IOSignal **10.18.0** or later. 10.18.0 keeps the commands and options, and shows a refused `call` or `sudo` by its status and text (a missing service: `128 NOT_FOUND` at once). In 10.0.0 login and encryption moved to standard Ascon (boho 3), so a login (`--auth`) works only with IOSignal 10.0.0 servers. Earlier notes: 9.19.0 matches the IOSignal 9.19.0 release: `ping` is the server ping only (peer ping removed), a ping reply updates one line in place, and a message arriving while you type keeps the typed line. The CLI names its connection with `iam('remocon-cli')` on every ready, so monitors show it.
+The remocon package version is **10.18.1** and uses IOSignal **10.18.0** or later. 10.18.1 no longer prints an `IAM` line on every connection (a typed `iam` shows it), so the standard output of `remocon call` is only the answer. 10.18.0 keeps the commands and options, and shows a refused `call` or `sudo` by its status and text (a missing service: `128 NOT_FOUND` at once). In 10.0.0 login and encryption moved to standard Ascon (boho 3), so a login (`--auth`) works only with IOSignal 10.0.0 servers. Earlier notes: 9.19.0 matches the IOSignal 9.19.0 release: `ping` is the server ping only (peer ping removed), a ping reply updates one line in place, and a message arriving while you type keeps the typed line. The CLI names its connection with `iam('remocon-cli')` on every ready, so monitors show it.
 
 Connect to an IOSignal server to run one-shot commands, line input, key input, or interactive commands. Requires Node.js 22.16.0 or later.
 

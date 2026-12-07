@@ -1,6 +1,6 @@
 {
   "name": "remocon",
-  "version": "10.18.0",
+  "version": "10.18.1",
   "description": "IOSignal one-shot, line input, key input and interactive CLI",
   "type": "module",
   "bin": {
