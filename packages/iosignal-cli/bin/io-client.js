@@ -7,7 +7,7 @@ import { format } from 'node:util'
 import { formatLog } from '../lib/log.js'
 import { createPingSession } from '../lib/ping.js'
 import { createPingDisplay } from '../lib/ping-line.js'
-import { binarySize, formatPayload } from '../lib/cli.js'
+import { binarySize, callError, formatPayload } from '../lib/cli.js'
 import { program } from 'commander'
 import { clientHelp, interactiveHelp } from '../lib/help.js'
 
@@ -336,7 +336,7 @@ wsConsole.on('line', (data) => {
             wsConsole.reply('>> sudo response:', res.body)
           }
         }).catch(err => {
-          wsConsole.print(Console.Types.Error, String(err), Console.Colors.Red)
+          wsConsole.print(Console.Types.Error, callError(err), Console.Colors.Red)
         })
 
         break;
@@ -388,7 +388,7 @@ wsConsole.on('line', (data) => {
         io.call(...toks).then(result => {
           wsConsole.reply('>> response:', result)
         }).catch(e => {
-          wsConsole.print(Console.Types.Error, String(e), Console.Colors.Red)
+          wsConsole.print(Console.Types.Error, callError(e), Console.Colors.Red)
         })
         break;
 

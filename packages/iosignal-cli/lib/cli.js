@@ -14,6 +14,12 @@ export const logStats = value => value === '0' ? 0 : integer(value, 'log stats i
 export const binarySize = value => integer(value, 'size', 0, 1024 * 1024)
 export const formatPayload = args => args.map(value => typeof value === 'string' ? value : inspect(value, { colors: false, depth: 6, breakLength: Infinity })).join(' ')
 
+// A failed io.call() rejects with an Error (timeout, not connected) or with the service's answer { status, body, ok: false }.
+export function callError(error) {
+  if (error instanceof Error || typeof error !== 'object' || error === null) return String(error)
+  return [error.status, error.body].filter(value => value !== undefined && value !== '').map(value => formatPayload([value])).join(' ')
+}
+
 // --trust-proxy: when X-Forwarded-For / -Proto decide a client's address (and so its home channel).
 export function trustProxy(value) {
   const modes = { private: 'private', always: true, never: false }

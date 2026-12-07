@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { port, heartbeatInterval, logStats, binarySize, formatPayload, trustProxy, dashboardPath, dashboardAccess } from '../lib/cli.js'
+import { port, heartbeatInterval, logStats, binarySize, callError, formatPayload, trustProxy, dashboardPath, dashboardAccess } from '../lib/cli.js'
 import { redisOptions } from '../lib/redis.js'
 import { DEVICES } from '../lib/web.js'
 
@@ -112,4 +112,9 @@ test('a port in use ends io-server with a plain message', async () => {
   } finally {
     holder.close()
   }
+})
+test('a failed call is shown by its status and text', () => {
+  assert.equal(callError({ status: 128, mid: 1, body: 'NOT_FOUND', ok: false }), '128 NOT_FOUND')
+  assert.equal(callError({ status: 255, body: { why: 1 }, ok: false }), '255 { why: 1 }')
+  assert.equal(callError(new Error('timeout')), 'Error: timeout')
 })

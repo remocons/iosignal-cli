@@ -71,6 +71,9 @@ test('service call and authenticated one-shot', { timeout: 10000 }, async t => {
   assert.equal(await child.done, 0, child.text)
   assert.match(child.text, /hello/)
   assert.doesNotMatch(child.text, /uno-key/)
+  const missing = launch(t, ['-c',url,'call','nosuch','echo'], '')
+  assert.equal(await missing.done, 1, missing.text)
+  assert.match(missing.text, /오류: 128 NOT_FOUND/)
 })
 test('invalid input, auth failures and refusal exit nonzero', { timeout: 15000 }, async t => {
   const { url } = await fixture(t, true)

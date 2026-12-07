@@ -19,6 +19,11 @@ close / open [url] / connect [url]       연결 닫기 / 열기
 help / quit / exit                      도움말 / 종료`
 
 export const format = values => values.map(v => typeof v === 'string' ? v : inspect(v, { depth: 6, colors: false, breakLength: Infinity })).join(' ')
+// A service that refuses answers { status, body, ok: false }, which io.call() rejects with: an Error for the output.
+const call = (io, ...args) => io.call(...args).catch(error => {
+  if (error instanceof Error || typeof error !== 'object' || error === null) throw error
+  throw new Error(format([error.status, error.body].filter(value => value !== undefined && value !== '')))
+})
 const aliases = { subscribe:'sub', listen:'sub', join:'sub', publish:'pub', signal:'pub', sig:'pub', connect:'open', exit:'quit' }
 export async function execute(words, context) {
   if (!words.length) return
@@ -66,8 +71,8 @@ export async function execute(words, context) {
       count(2,2)
       if (!/^\d+$/u.test(args[1]) || Number(args[1]) > 1048576) throw new Error('바이너리 크기는 0~1048576입니다.')
       session.signal(args[0], new Uint8Array(Number(args[1]))); break
-    case 'call': count(2); output(format([await io.call(...args)])); break
-    case 'sudo': count(1); output(format([await io.call('sudo', ...args)])); break
+    case 'call': count(2); output(format([await call(io, ...args)])); break
+    case 'sudo': count(1); output(format([await call(io, 'sudo', ...args)])); break
     case 'ping': count(0,0); await session.ping(); break
     case 'echo': case 'iam': count(0,1); io[cmd](...args); break
     case 'pong': count(0,0); io[cmd](); break
