@@ -28,7 +28,7 @@ npm run sync:shared   # copy shared/ into packages/*/lib/
 
 Files both CLIs use (`ping.js`, `ping-line.js`, `log.js`) come from `shared/`. So that each published package carries its own copy, `npm run sync:shared` copies them into each package's `lib/`; `npm test` and publishing (`prepack`) run it too. The tests fail while a copy differs from its source.
 
-Publish each package on its own: `npm publish -w iosignal-cli`, `npm publish -w remocon`.
+Publish each package on its own by pushing its tag: pushing `iosignal-cli@<version>` or `remocon@<version>` makes GitHub Actions (`.github/workflows/publish.yml`, npm Trusted Publishing) publish that package to npm.
 
 ## License
 

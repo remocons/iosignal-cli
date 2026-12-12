@@ -28,7 +28,7 @@ npm run sync:shared   # shared/ → packages/*/lib/ 복사
 
 두 CLI가 함께 쓰는 파일(`ping.js`, `ping-line.js`, `log.js`)은 `shared/`가 원본입니다. 배포되는 패키지가 각자 사본을 갖도록 `npm run sync:shared`가 각 패키지의 `lib/`로 복사하며, `npm test`와 배포(`prepack`) 때도 실행됩니다. 사본이 원본과 다르면 시험이 실패합니다.
 
-배포는 패키지별로 합니다: `npm publish -w iosignal-cli`, `npm publish -w remocon`.
+배포는 패키지별로 태그를 push해서 합니다: `iosignal-cli@<버전>` 또는 `remocon@<버전>` 태그를 push하면 GitHub Actions(`.github/workflows/publish.yml`, npm Trusted Publishing)가 그 패키지를 npm에 올립니다.
 
 ## 라이선스
 
